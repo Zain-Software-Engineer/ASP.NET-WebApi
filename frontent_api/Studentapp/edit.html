@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px;
+        }
+
+        .edit-card {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .edit-card h1 {
+            text-align: center;
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #444;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-update {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cancel {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-cancel:hover {
+            color: #333;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="edit-card">
+        <h1>Edit Student</h1>
+
+        <form id="stdEdit" onsubmit="updateStudent(event)">
+            <div class="form-group mb-3">
+                <label for="stdname">Student Name</label>
+                <input type="text" id="stdname" class="form-control" required>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="stdage">Student Age</label>
+                <input type="number" id="stdage" class="form-control" required>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="stdcontact">Student Contact</label>
+                <input type="text" id="stdcontact" class="form-control" required>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="stdcourse">Student Course</label>
+                <input type="text" id="stdcourse" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn-update">Update Student</button>
+            <a href="index.html" class="btn-cancel">Cancel</a>
+        </form>
+    </div>
+
+    <script>
+        let editId = localStorage.getItem("editStudentId");
+
+        if (!editId) {
+            alert("No student selected for edit");
+            window.location.href = "index.html";
+        }
+
+        fetch(`https://localhost:7260/api/Student/${editId}`)
+            .then(res => {
+                if (!res.ok) throw new Error("API Error: " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                document.getElementById("stdname").value = data.studentName;
+                document.getElementById("stdage").value = data.studentAge;
+                document.getElementById("stdcontact").value = data.studentContact;
+                document.getElementById("stdcourse").value = data.studentCourse;
+            })
+            .catch(err => {
+                console.log("Error:", err);
+                alert("Error: " + err.message);
+            });
+
+        function updateStudent(event) {
+            event.preventDefault();
+
+            let student = {
+                studentId: Number(editId),
+                studentName: document.getElementById("stdname").value,
+                studentAge: Number(document.getElementById("stdage").value),
+                studentContact: document.getElementById("stdcontact").value,
+                studentCourse: document.getElementById("stdcourse").value
+            };
+
+            fetch(`https://localhost:7260/api/Student/${editId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(student)
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("Student Could Not Be Updated");
+                return res.text();
+            })
+            .then(() => {
+                alert("Student Updated Successfully");
+                localStorage.removeItem("editStudentId");
+                window.location.href = "index.html";
+            })
+            .catch(err => {
+                console.log("Error:", err);
+                alert("Error: " + err.message);
+            });
+        }
+    </script>
+
+</body>
+</html>
